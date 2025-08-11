@@ -6,18 +6,16 @@ const bodyParser = require('body-parser');
 const cron = require('node-cron');
 const path = require('path');
 
-const {updateApiKeyStatus, checkApiKeyValidity} = require('./api/routes/apis/apiStatus.js')
+const { updateApiKeyStatus, checkApiKeyValidity } = require('./api/routes/apis/apiStatus.js');
 const pool = require('./api/database/sqlConnection.js');
 const installRoutes = require('./api/routes/installRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-
 app.use(bodyParser.json());
 app.use(express.json());  
-app.use(express.urlencoded({ extended: true }));  
-
+app.use(express.urlencoded({ extended: true }));
 
 if (process.env.DB_HOST) {
     const sessionStore = new MySQLStore({
@@ -42,13 +40,11 @@ if (process.env.DB_HOST) {
     }));
 }
 
-
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static('public'));
 app.set('view engine', 'ejs');
 
 app.use('/', installRoutes);
-
 
 const dashboard = require('./api/routes/dashboardRoutes.js');
 const totalUsers = require('./api/routes/apis/totalUsers.js')
@@ -59,14 +55,14 @@ const admin = require('./api/routes/adminRoutes.js')
 const botDetails = require('./api/routes/apis/userApis/apps/botDetails.js');
 const subscribe = require('./api/routes/apis/userApis/earnCoins/subscribeTalkDrove.js');
 
-
-
-
 const login = require('./api/routes/apis/auth/login.js');
 const resetPassword = require('./api/routes/apis/auth/resetPassword.js');
 const signup = require('./api/routes/apis/auth/signup.js')
 
-const { router } = require('./api/routes/apis/auth/emailRoute.js')
+// SKIP EMAIL VERIFICATION: Do NOT include the emailRoute
+// const { router } = require('./api/routes/apis/auth/emailRoute.js') // <-- COMMENTED OUT
+// app.use('/', router); // <-- COMMENTED OUT
+
 const checkBan = require('./api/routes/apis/auth/checkBan.js')
 const checkUsername = require('./api/routes/apis/auth/checkUsername.js')
 const checkLogin = require('./api/routes/apis/auth/checkLogin.js')
@@ -121,14 +117,8 @@ const manageProducts = require('./api/routes/apis/admin/payment/addProducts.js')
 
 const supportSystemManage = require('./api/routes/apis/admin/supportSystemManage.js');
 
-
 const botModerator = require('./api/routes/apis/moderator/botModerator.js');
 const manageModerator = require('./api/routes/apis/admin/manageModerator.js');
-
-
-
-
-
 
 app.use('/', lander);
 app.use('/auth', authRoutes);
@@ -138,19 +128,14 @@ app.use('/hamza', admin);
 app.use('/', selectBot);
 app.use('/', prepareDeployment);
 
-
-
 app.use('/', login);
 app.use('/', signup);
 
-app.use('/', router);
+// app.use('/', router); // <-- SKIP EMAIL VERIFICATION
 app.use('/', checkBan);
 app.use('/', checkUsername);
 app.use('/', resetPassword);
 app.use('/', checkLogin);
-
-
-
 
 app.use('/', userApps);
 app.use('/', checkoutAndWebHook);
@@ -169,9 +154,7 @@ app.use('/', walletRoutes);
 app.use('/', devices);
 app.use('/', serverStats);
 
-
 app.use('/', deploy);
-
 
 app.use('/', botDetails);
 app.use('/', subscribe);
@@ -179,8 +162,6 @@ app.use('/', apps);
 app.use('/', appLogs);
 app.use('/', appTerminal);
 app.use('/', deleteAppRoute);
-
-
 
 app.use('/', notificationRoutes);
 app.use('/', shareBot);
@@ -195,10 +176,6 @@ app.use('/', userBannedAppeal);
 app.use('/', supportSystem);
 app.use('/', checkAppName);
 
-
-
-
-
 app.use('/', allbots);
 app.use('/', herokuAccounts);
 app.use('/', manageProducts);
@@ -211,55 +188,12 @@ app.use('/', suspendBots);
 app.use('/', bannedAppeal);
 app.use('/', supportSystemManage);
 
-
-
-
-
-
 app.use('/', botModerator);
 app.use('/', manageModerator);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 app.use((req, res, next) => {
     res.status(404).render('404', { url: req.originalUrl });
 });
-
-
-
-
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
